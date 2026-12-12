@@ -514,8 +514,7 @@ fn read_system_info() -> Vec<(String, String)> {
     // Linux-specific extras (silently skipped on other OSes)
     #[cfg(target_os = "linux")]
     {
-        if let Ok(gov) =
-            fs::read_to_string("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor")
+        if let Ok(gov) = fs::read_to_string("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor")
         {
             info.push(("Governor".into(), gov.trim().to_string()));
         }
@@ -599,7 +598,11 @@ fn local_hm() -> (u8, u8, u8) {
         .unwrap_or_default()
         .as_secs();
     let day_secs = (secs % 86400) as u32;
-    ((day_secs / 3600) as u8, ((day_secs % 3600) / 60) as u8, (day_secs % 60) as u8)
+    (
+        (day_secs / 3600) as u8,
+        ((day_secs % 3600) / 60) as u8,
+        (day_secs % 60) as u8,
+    )
 }
 
 // ── Particle system impl ─────────────────────────────────────────────────
@@ -849,12 +852,12 @@ impl ParticleSystem {
                     // Fireflies in the lower 40%, varied warm colors & brightness
                     let syms: &[&str] = &[".", "·", "°", "*"];
                     let colors: &[Color] = &[
-                        Color::Rgb(255, 200, 60),  // bright gold
-                        Color::Rgb(200, 160, 40),  // warm amber
-                        Color::Rgb(255, 180, 50),  // orange-gold
-                        Color::Rgb(140, 110, 30),  // dim ember
-                        Color::Rgb(180, 140, 35),  // muted amber
-                        Color::Rgb(100, 80, 20),   // faint glow
+                        Color::Rgb(255, 200, 60), // bright gold
+                        Color::Rgb(200, 160, 40), // warm amber
+                        Color::Rgb(255, 180, 50), // orange-gold
+                        Color::Rgb(140, 110, 30), // dim ember
+                        Color::Rgb(180, 140, 35), // muted amber
+                        Color::Rgb(100, 80, 20),  // faint glow
                     ];
                     let h = height as f32;
                     self.particles.push(Particle {
@@ -980,7 +983,12 @@ fn render_clock(frame: &mut Frame, area: Rect) {
     frame.render_widget(clock_block, area);
 
     // Inner area (inside border)
-    let inner = Rect::new(area.x + 1, area.y + 1, area.width.saturating_sub(2), area.height.saturating_sub(2));
+    let inner = Rect::new(
+        area.x + 1,
+        area.y + 1,
+        area.width.saturating_sub(2),
+        area.height.saturating_sub(2),
+    );
     if inner.width < 38 || inner.height < 5 {
         return; // too small for pixel digits
     }
@@ -1636,10 +1644,7 @@ fn render_processes_full(frame: &mut Frame, app: &App, area: Rect) {
 
     if let Some(fa) = filter_area {
         let filter_line = Line::from(vec![
-            Span::styled(
-                " / ",
-                Style::default().fg(Color::Black).bg(Color::Yellow),
-            ),
+            Span::styled(" / ", Style::default().fg(Color::Black).bg(Color::Yellow)),
             Span::raw(format!(" {}", app.filter_text)),
             Span::styled(
                 "\u{2588}",
@@ -1775,23 +1780,38 @@ fn render_help_overlay(frame: &mut Frame) {
         )),
         Line::from(""),
         Line::from(vec![
-            Span::styled("  Tab      ", Style::default().fg(Color::Rgb(140, 160, 255))),
+            Span::styled(
+                "  Tab      ",
+                Style::default().fg(Color::Rgb(140, 160, 255)),
+            ),
             Span::raw("Cycle tabs"),
         ]),
         Line::from(vec![
-            Span::styled("  q        ", Style::default().fg(Color::Rgb(140, 160, 255))),
+            Span::styled(
+                "  q        ",
+                Style::default().fg(Color::Rgb(140, 160, 255)),
+            ),
             Span::raw("Quit"),
         ]),
         Line::from(vec![
-            Span::styled("  ?        ", Style::default().fg(Color::Rgb(140, 160, 255))),
+            Span::styled(
+                "  ?        ",
+                Style::default().fg(Color::Rgb(140, 160, 255)),
+            ),
             Span::raw("Toggle this help"),
         ]),
         Line::from(vec![
-            Span::styled("  /        ", Style::default().fg(Color::Rgb(140, 160, 255))),
+            Span::styled(
+                "  /        ",
+                Style::default().fg(Color::Rgb(140, 160, 255)),
+            ),
             Span::raw("Filter processes"),
         ]),
         Line::from(vec![
-            Span::styled("  Esc      ", Style::default().fg(Color::Rgb(140, 160, 255))),
+            Span::styled(
+                "  Esc      ",
+                Style::default().fg(Color::Rgb(140, 160, 255)),
+            ),
             Span::raw("Close filter / quit"),
         ]),
         Line::from(""),
@@ -1802,15 +1822,24 @@ fn render_help_overlay(frame: &mut Frame) {
                 .add_modifier(Modifier::BOLD),
         )),
         Line::from(vec![
-            Span::styled("  c        ", Style::default().fg(Color::Rgb(140, 160, 255))),
+            Span::styled(
+                "  c        ",
+                Style::default().fg(Color::Rgb(140, 160, 255)),
+            ),
             Span::raw("Sort by CPU"),
         ]),
         Line::from(vec![
-            Span::styled("  m        ", Style::default().fg(Color::Rgb(140, 160, 255))),
+            Span::styled(
+                "  m        ",
+                Style::default().fg(Color::Rgb(140, 160, 255)),
+            ),
             Span::raw("Sort by Memory"),
         ]),
         Line::from(vec![
-            Span::styled("  p        ", Style::default().fg(Color::Rgb(140, 160, 255))),
+            Span::styled(
+                "  p        ",
+                Style::default().fg(Color::Rgb(140, 160, 255)),
+            ),
             Span::raw("Sort by PID"),
         ]),
         Line::from(""),
@@ -1821,7 +1850,10 @@ fn render_help_overlay(frame: &mut Frame) {
                 .add_modifier(Modifier::BOLD),
         )),
         Line::from(vec![
-            Span::styled("  Up/Down  ", Style::default().fg(Color::Rgb(140, 160, 255))),
+            Span::styled(
+                "  Up/Down  ",
+                Style::default().fg(Color::Rgb(140, 160, 255)),
+            ),
             Span::raw("Scroll process list"),
         ]),
         Line::from(""),
@@ -1832,7 +1864,10 @@ fn render_help_overlay(frame: &mut Frame) {
                 .add_modifier(Modifier::BOLD),
         )),
         Line::from(vec![
-            Span::styled("  b        ", Style::default().fg(Color::Rgb(140, 160, 255))),
+            Span::styled(
+                "  b        ",
+                Style::default().fg(Color::Rgb(140, 160, 255)),
+            ),
             Span::raw("Background effects settings"),
         ]),
     ];
@@ -1917,10 +1952,7 @@ fn render_settings_overlay(frame: &mut Frame, app: &App) {
     for (i, (label, value)) in labels.iter().zip(values.iter()).enumerate() {
         let selected = all_rows[i] == app.settings_row;
         let (indicator, style) = if selected {
-            (
-                "\u{25b6} ",
-                Style::default().fg(Color::Rgb(140, 160, 255)),
-            )
+            ("\u{25b6} ", Style::default().fg(Color::Rgb(140, 160, 255)))
         } else {
             ("  ", Style::default().fg(Color::Rgb(220, 220, 235)))
         };
@@ -2013,16 +2045,16 @@ fn settings_change(ps: &mut ParticleSystem, row: SettingsRow, right: bool) {
 fn render_status_bar(frame: &mut Frame, app: &App, area: Rect) {
     if app.filter_mode {
         let line = Line::from(vec![
-            Span::styled(
-                " / ",
-                Style::default().fg(Color::Black).bg(Color::Yellow),
-            ),
+            Span::styled(" / ", Style::default().fg(Color::Black).bg(Color::Yellow)),
             Span::raw(format!(" {}", app.filter_text)),
             Span::styled(
                 "\u{2588}",
                 Style::default().fg(Color::White).bg(Color::DarkGray),
             ),
-            Span::styled("  Esc: cancel  Enter: apply", Style::default().fg(Color::DarkGray)),
+            Span::styled(
+                "  Esc: cancel  Enter: apply",
+                Style::default().fg(Color::DarkGray),
+            ),
         ]);
         frame.render_widget(Paragraph::new(line), area);
     } else {
