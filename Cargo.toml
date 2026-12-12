@@ -5,14 +5,14 @@ edition = "2021"
 description = "Real-time system performance monitor"
 authors = ["peppe"]
 license = "MIT"
-repository = "https://github.com/peppe/peppemon"
+repository = "https://github.com/Frescofree/peppemon"
 keywords = ["tui", "system-monitor", "terminal", "performance"]
 categories = ["command-line-utilities"]
 readme = "README.md"
 
 [dependencies]
-ratatui = "0.29"
-crossterm = "0.28"
+ratatui = "0.30"
+crossterm = "0.29"
 sysinfo = "0.33"
 fastrand = "2"
 
