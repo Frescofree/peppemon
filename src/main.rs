@@ -652,16 +652,17 @@ impl ParticleSystem {
         }
 
         // Season auto-rotate (every 15s)
-        if self.effect == WeatherEffect::Seasons && self.season_mode == SeasonMode::AutoRotate {
-            if self.season_timer.elapsed() >= Duration::from_secs(15) {
-                self.current_season = match self.current_season {
-                    Season::Spring => Season::Summer,
-                    Season::Summer => Season::Autumn,
-                    Season::Autumn => Season::Winter,
-                    Season::Winter => Season::Spring,
-                };
-                self.season_timer = Instant::now();
-            }
+        if self.effect == WeatherEffect::Seasons
+            && self.season_mode == SeasonMode::AutoRotate
+            && self.season_timer.elapsed() >= Duration::from_secs(15)
+        {
+            self.current_season = match self.current_season {
+                Season::Spring => Season::Summer,
+                Season::Summer => Season::Autumn,
+                Season::Autumn => Season::Winter,
+                Season::Winter => Season::Spring,
+            };
+            self.season_timer = Instant::now();
         }
 
         // Speed multiplier: linear ramp from 0.2 (speed=1) to 3.0 (speed=10)
@@ -687,7 +688,7 @@ impl ParticleSystem {
         }
 
         // Spawn throttle: only spawn every 6th frame to keep same density at 6x frame rate
-        if self.frame_count % 6 != 0 {
+        if !self.frame_count.is_multiple_of(6) {
             return;
         }
 
@@ -1457,8 +1458,8 @@ fn render_processes(frame: &mut Frame, app: &App, area: Rect) {
         SortMode::Cpu => {
             procs.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal))
         }
-        SortMode::Memory => procs.sort_by(|a, b| b.3.cmp(&a.3)),
-        SortMode::Pid => procs.sort_by(|a, b| a.0.as_u32().cmp(&b.0.as_u32())),
+        SortMode::Memory => procs.sort_by_key(|p| std::cmp::Reverse(p.3)),
+        SortMode::Pid => procs.sort_by_key(|a| a.0.as_u32()),
     }
     let max_rows = area.height.saturating_sub(4) as usize;
     procs.truncate(max_rows);
@@ -1549,8 +1550,8 @@ fn render_processes_full(frame: &mut Frame, app: &App, area: Rect) {
         SortMode::Cpu => {
             procs.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal))
         }
-        SortMode::Memory => procs.sort_by(|a, b| b.3.cmp(&a.3)),
-        SortMode::Pid => procs.sort_by(|a, b| a.0.as_u32().cmp(&b.0.as_u32())),
+        SortMode::Memory => procs.sort_by_key(|p| std::cmp::Reverse(p.3)),
+        SortMode::Pid => procs.sort_by_key(|a| a.0.as_u32()),
     }
 
     // Split area for table + optional filter bar
@@ -1687,7 +1688,7 @@ fn render_cpu_sparklines(frame: &mut Frame, app: &App, area: Rect) {
             .constraints([Constraint::Percentage(50), Constraint::Percentage(50)])
             .split(inner);
 
-        let half = (cpu_count + 1) / 2;
+        let half = cpu_count.div_ceil(2);
         for (col_idx, col_area) in col_chunks.iter().enumerate() {
             let start = col_idx * half;
             let end = (start + half).min(cpu_count);
